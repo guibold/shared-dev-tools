@@ -17,7 +17,7 @@ Set CI_RUNNER_PREFIX in the repo's mise.toml [env]: the machines' name prefix.
   stop     stop the machines: frees their CPU and memory; jobs then queue
   delete   unregister the runners and delete the machines with everything in them
   mac      CI runs on these runners (repository variable CI_RUNNER)
-  github   CI runs on GitHub's runners (on the train, or the Mac off)
+  github   CI runs on GitHub's runners (the Mac away or off)
 
 Jobs that hold deploy secrets always run on GitHub's runners.
 """
