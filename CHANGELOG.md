@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/guibold/shared-dev-tools/compare/v1.1.0...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* **ci-runner:** configurable machine sizes ([da9c79a](https://github.com/guibold/shared-dev-tools/commit/da9c79a92c029fab685ee8140432024e595cbbf8))
+
+
+### Bug Fixes
+
+* **repo-hooks:** find format-staged in mise monorepos ([977451d](https://github.com/guibold/shared-dev-tools/commit/977451dcdb18eb2f9d6e25872714622fda140c5d))
+
 ## [1.1.0](https://github.com/guibold/shared-dev-tools/compare/v1.0.0...v1.1.0) (2026-11-30)
 
 
