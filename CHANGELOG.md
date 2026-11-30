@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0](https://github.com/guibold/shared-dev-tools/compare/v1.2.0...v1.3.0) (2026-11-30)
+
+
+### Features
+
+* **ci:** reusable release-please workflow ([c935984](https://github.com/guibold/shared-dev-tools/commit/c935984930819cc5536bd4b8ae464ffdefe61b5d))
+* **ci:** shared setup-mise composite action ([62e5fb7](https://github.com/guibold/shared-dev-tools/commit/62e5fb735d1f0c27911455811139d3541ccf1ac8))
+
 ## [1.2.0](https://github.com/guibold/shared-dev-tools/compare/v1.1.0...v1.2.0) (2026-11-30)
 
 
