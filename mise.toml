@@ -25,10 +25,10 @@ description = "Run every git hook on all files, same as CI's lint.yml"
 # with nothing to commit.
 run = "prek run --all-files --show-diff-on-failure --skip no-commit-to-branch"
 
-[tasks.lint-scripts]
+[tasks.scripts-lint]
 description = "ruff check --fix on mise-tasks/ and plugins/"
 run = "ruff check --fix mise-tasks plugins"
 
-[tasks.format-scripts]
+[tasks.scripts-format]
 description = "ruff format on mise-tasks/ and plugins/"
 run = "ruff format mise-tasks plugins"
