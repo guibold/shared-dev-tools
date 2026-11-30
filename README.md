@@ -94,5 +94,7 @@ Changes go through PRs against `main`, with conventional-commit titles:
 release-please turns them into the next version.
 
 Don't name the folder `mise-tasks`: mise treats a folder with that name as a
-task folder for the one above it, so it parses this repo's `ruff.toml` as a
-task and fails (here, and in every repo next to it).
+task folder for the one above it, so it lists this repo's scripts as tasks
+(here, and in every repo next to it). Ruff's config is the hidden
+`.ruff.toml`, which mise skips: a `ruff.toml` there made every task listing
+fail to parse it.
