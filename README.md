@@ -5,7 +5,7 @@ pinned git URL, and enables the hooks as a plugin, instead of keeping its own co
 
 | Task | What it does | Needs in `[env]` |
 |---|---|---|
-| `ci-runner` | self-hosted GitHub Actions runners in OrbStack machines (setup, status, start, stop, delete, mac, github) | `CI_RUNNER_PREFIX` |
+| `ci-runner` | self-hosted GitHub Actions runners in OrbStack machines (setup, status, start, stop, delete, mac, github) | `CI_RUNNER_PREFIX` (sizes optional) |
 | `format-staged` | run the fixing git hooks on the staged files and re-stage them | `FORMAT_STAGED_HOOKS` |
 | `prune` | delete what deleted worktrees left behind (`--dry-run` lists only) | nothing |
 | `release` | merge release-please's release PR once its checks pass | nothing |
@@ -29,6 +29,7 @@ includes = [
 
 [env]
 CI_RUNNER_PREFIX = "my-repo"
+CI_RUNNER_LIGHT_MEMORY_MIB = 2048  # optional, see below
 FORMAT_STAGED_HOOKS = "backend-lint backend-format frontend-format"
 ```
 
@@ -40,6 +41,17 @@ FORMAT_STAGED_HOOKS = "backend-lint backend-format frontend-format"
   explicitly rather than derived from the repo's name: renaming the repo
   would not orphan its machines. Missing, `ci-runner` fails with a message
   (`mac` and `github` need no machines).
+- **Machine sizes** (optional), each a whole number, its unit in the key's name:
+
+  | Key | Default | Key | Default |
+  |---|---|---|---|
+  | `CI_RUNNER_HEAVY_CPUS` | 6 | `CI_RUNNER_LIGHT_CPUS` | 4 |
+  | `CI_RUNNER_HEAVY_MEMORY_MIB` | 7168 | `CI_RUNNER_LIGHT_MEMORY_MIB` | 4096 |
+  | `CI_RUNNER_HEAVY_DISK_GIB` | 80 | `CI_RUNNER_LIGHT_DISK_GIB` | 30 |
+
+  One key per value, so a repo sets only the ones it changes. `setup` applies
+  a changed size to existing machines too (on their next restart). An invalid
+  value fails with a message naming the key.
 - **`FORMAT_STAGED_HOOKS`** is the space-separated ids of the git hooks that
   rewrite files. Missing, `format-staged` fails with a message.
 

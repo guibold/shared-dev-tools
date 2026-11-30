@@ -10,6 +10,7 @@ each took about three times as long. Nothing reaches the Mac's files,
 network, containers or (machines.forward_ports off) ports. Caches stay in
 each machine; `delete` then `setup` starts fresh.
 Set CI_RUNNER_PREFIX in the repo's mise.toml [env]: the machines' name prefix.
+Optionally, CI_RUNNER_{HEAVY,LIGHT}_{CPUS,MEMORY_MIB,DISK_GIB} size each machine.
 
   setup    create the machines and register their runners (idempotent)
   status   machines, runners and where CI runs
@@ -24,6 +25,7 @@ Jobs that hold deploy secrets always run on GitHub's runners.
 
 import json
 import os
+import re
 import shlex
 import subprocess
 from dataclasses import dataclass
@@ -39,7 +41,25 @@ class Machine:
     label: str  # the runner label its jobs ask for
     cpus: int
     memory_mib: int
-    disk: str
+    disk_gib: int
+
+
+# One integer per key, its unit in the name (as OrbStack's own config keys
+# have), so a repo overrides one value alone and no mini-format needs parsing.
+DEFAULT_SIZES = {
+    "heavy": {"CPUS": 6, "MEMORY_MIB": 7168, "DISK_GIB": 80},
+    "light": {"CPUS": 4, "MEMORY_MIB": 4096, "DISK_GIB": 30},
+}
+
+
+def size(label: str, key: str) -> int:
+    name = f"CI_RUNNER_{label.upper()}_{key}"
+    value = os.environ.get(name, "").strip()
+    if not value:
+        return DEFAULT_SIZES[label][key]
+    if not re.fullmatch(r"[0-9]+", value) or int(value) < 1:
+        fail(f"{name} = {value!r}: give a whole number above 0 in the repo's [env].")
+    return int(value)
 
 
 # OrbStack machine names are global to the Mac: the repo's [env] gives its own
@@ -57,11 +77,13 @@ def machines() -> list[Machine]:
         )
     return [
         Machine(
-            f"{prefix}-ci-heavy", label="heavy", cpus=6, memory_mib=7168, disk="80G"
-        ),
-        Machine(
-            f"{prefix}-ci-light", label="light", cpus=4, memory_mib=4096, disk="30G"
-        ),
+            f"{prefix}-ci-{label}",
+            label=label,
+            cpus=size(label, "CPUS"),
+            memory_mib=size(label, "MEMORY_MIB"),
+            disk_gib=size(label, "DISK_GIB"),
+        )
+        for label in DEFAULT_SIZES
     ]
 
 
@@ -143,27 +165,24 @@ def setup(repo: str) -> None:
                 "--memory",
                 str(machine.memory_mib),
                 "--disk",
-                machine.disk,
+                str(machine.disk_gib),
                 "ubuntu:noble",
                 machine.name,
             )
-        # Existing machines follow a changed ceiling (applied on their restart).
-        run(
-            "orb",
-            "config",
-            "set",
-            f"machine.{machine.name}.cpu",
-            str(machine.cpus),
-            stdout=subprocess.DEVNULL,
-        )
-        run(
-            "orb",
-            "config",
-            "set",
-            f"machine.{machine.name}.memory_mib",
-            str(machine.memory_mib),
-            stdout=subprocess.DEVNULL,
-        )
+        # Existing machines follow a changed size (applied on their restart).
+        for key, value in {
+            "cpu": machine.cpus,
+            "memory_mib": machine.memory_mib,
+            "disk_bytes": machine.disk_gib * 1024**3,
+        }.items():
+            run(
+                "orb",
+                "config",
+                "set",
+                f"machine.{machine.name}.{key}",
+                str(value),
+                stdout=subprocess.DEVNULL,
+            )
         run("orb", "start", machine.name, stdout=subprocess.DEVNULL)
         print(f"Setting up the runner in {machine.name}…")
         provision(repo, machine, version)
