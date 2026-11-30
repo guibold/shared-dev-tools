@@ -1,0 +1,34 @@
+# This repo's own tooling. Its tasks (mise-tasks/) are used by other repos
+# through a pinned git include (README).
+min_version = "2026.11.9"
+
+[settings]
+# [deps] is experimental: without this, mise ignores it.
+experimental = true
+# Locked for the dev Mac and CI. After changing the tools, run `mise lock`.
+lockfile = true
+lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
+
+[tools]
+prek = "0.5.5"
+uv = "0.8.6"
+ruff = "0.17.6"
+
+[deps.prek]
+auto = true
+sources = [".pre-commit-config.yaml"]
+run = "prek install --quiet"
+
+[tasks.lint]
+description = "Run every git hook on all files, same as CI's lint.yml"
+# no-commit-to-branch checks the branch, not a commit: on main it would fail
+# with nothing to commit.
+run = "prek run --all-files --show-diff-on-failure --skip no-commit-to-branch"
+
+[tasks.lint-scripts]
+description = "ruff check --fix on mise-tasks/ and plugins/"
+run = "ruff check --fix mise-tasks plugins"
+
+[tasks.format-scripts]
+description = "ruff format on mise-tasks/ and plugins/"
+run = "ruff format mise-tasks plugins"

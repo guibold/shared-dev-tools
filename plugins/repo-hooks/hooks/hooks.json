@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mise -C \"$CLAUDE_PROJECT_DIR\" x -- \"${CLAUDE_PLUGIN_ROOT}/hooks/format-before-commit.py\" || true",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mise -C \"$CLAUDE_PROJECT_DIR\" x -- \"${CLAUDE_PLUGIN_ROOT}/hooks/stop-daemons.py\" || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

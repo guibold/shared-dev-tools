@@ -1,0 +1,4 @@
+{
+  "name": "repo-hooks",
+  "description": "Claude Code hooks for mise repos: format staged files before a commit, stop mise daemons at session end"
+}

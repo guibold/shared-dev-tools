@@ -1,0 +1,27 @@
+default_install_hook_types: [pre-commit]
+
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: scripts-lint
+        name: "[scripts] ruff check --fix"
+        entry: mise run lint-scripts
+        language: system
+        files: ^(mise-tasks|plugins)/.*\.py$
+        pass_filenames: false
+
+      - id: scripts-format
+        name: "[scripts] ruff format"
+        entry: mise run format-scripts
+        language: system
+        files: ^(mise-tasks|plugins)/.*\.py$
+        pass_filenames: false
+
+  # main only takes merged PRs.
+  - repo: builtin
+    hooks:
+      - id: no-commit-to-branch
+        name: "[git] no commit on main (PRs only)"
+        args: [--branch, main]

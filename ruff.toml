@@ -1,0 +1,6 @@
+# The tasks in mise-tasks/ and the plugin hooks in plugins/
+target-version = "py312"        # the scripts' requires-python
+src = ["mise-tasks", "plugins"] # so `shell_utils` sorts as first-party
+
+[lint]
+extend-select = ["I"]
