@@ -27,6 +27,7 @@ import os
 import shlex
 import subprocess
 from dataclasses import dataclass
+from pathlib import Path
 
 import shell_utils
 from shell_utils import fail, output, run, try_output
@@ -64,51 +65,10 @@ def machines() -> list[Machine]:
     ]
 
 
-# Runs in the machine, as its default user (passwordless sudo). Reads TOKEN,
-# VERSION, REPO and LABEL from the line `provision` prepends to it.
-PROVISION = r"""
-set -euo pipefail
-# What the jobs need beyond OrbStack's minimal Ubuntu (GitHub's image has
-# it): Docker for testcontainers and the stack (Ubuntu's docker.io has
-# neither Compose nor buildx), libatomic for mise's Node, a compiler for
-# native packages, rsync for scripts that copy trees. Playwright installs
-# its own libraries.
-pkgs="docker.io docker-compose-v2 docker-buildx git curl jq unzip rsync libatomic1 build-essential iproute2"
-missing="$(for p in $pkgs; do dpkg -s "$p" >/dev/null 2>&1 || echo "$p"; done)"
-if [ -n "$missing" ]; then
-  sudo apt-get -qq update
-  # shellcheck disable=SC2086
-  sudo DEBIAN_FRONTEND=noninteractive apt-get -qq install -y $missing >/dev/null
-fi
-getent group docker | grep -qw "$USER" || sudo usermod -aG docker "$USER"
-# Docker's default overlay storage can't unpack some images inside an
-# OrbStack machine; its disk is btrfs, which Docker uses natively.
-conf='{"storage-driver": "btrfs", "features": {"containerd-snapshotter": false}}'
-if [ "$(cat /etc/docker/daemon.json 2>/dev/null)" != "$conf" ]; then
-  echo "$conf" | sudo tee /etc/docker/daemon.json >/dev/null
-  sudo systemctl restart docker
-fi
-dir="$HOME/actions-runner"
-# The runner keeps its registration in .runner (.runner_migrated in newer
-# versions). A renamed machine registers again under its new name (setup
-# removed the old registration from GitHub).
-registered() { cat "$dir/.runner" "$dir/.runner_migrated" 2>/dev/null; }
-if [ -n "$(registered)" ] && ! registered | grep -q "\"agentName\": *\"$(hostname)\""; then
-  cd "$dir"
-  sudo ./svc.sh stop >/dev/null 2>&1 || true
-  sudo ./svc.sh uninstall >/dev/null 2>&1 || true
-  rm -f .runner .runner_migrated .credentials .credentials_migrated .credentials_rsaparams .service
-fi
-if [ -z "$(registered)" ]; then
-  mkdir -p "$dir" && cd "$dir"
-  curl -fsSL "https://github.com/actions/runner/releases/download/v$VERSION/actions-runner-linux-arm64-$VERSION.tar.gz" | tar xz
-  sudo ./bin/installdependencies.sh >/dev/null
-  ./config.sh --unattended --replace --url "https://github.com/$REPO" --token "$TOKEN" \
-    --name "$(hostname)" --labels "$LABEL" --work _work
-  sudo ./svc.sh install "$USER" >/dev/null
-fi
-cd "$dir" && sudo ./svc.sh start >/dev/null
-"""
+# The machines' setup: install-mise.sh installs this mise, which applies
+# mise.toml (`mise bootstrap`), the runner's registration included.
+PROVISION = Path(__file__).parent / "ci-runner"
+MISE_VERSION = "2026.11.9"
 
 
 def main() -> None:
@@ -249,8 +209,10 @@ def provision(repo: str, machine: Machine, version: str) -> None:
         "VERSION": version,
         "REPO": repo,
         "LABEL": machine.label,
+        "MISE_VERSION": MISE_VERSION,
+        "MISE_CONFIG": (PROVISION / "mise.toml").read_text(),
     }
-    assignments = " ".join(
+    assignments = "\n".join(
         f"{name}={shlex.quote(value)}" for name, value in variables.items()
     )
     # Through stdin, not orb's arguments: the Mac's process list never shows
@@ -261,7 +223,7 @@ def provision(repo: str, machine: Machine, version: str) -> None:
         machine.name,
         "bash",
         "-s",
-        input=f"{assignments}\n{PROVISION}",
+        input=f"{assignments}\n{(PROVISION / 'install-mise.sh').read_text()}",
         text=True,
     )
 
