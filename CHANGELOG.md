@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/guibold/shared-dev-tools/compare/v1.3.0...v2.0.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ci:** the reusable release-please workflow (.github/workflows/release-please.yml as a workflow_call) and the setup-mise composite action (.github/actions/setup-mise) are removed.
+
+### Code Refactoring
+
+* **ci:** drop the shared GitHub Actions pieces ([c000f5d](https://github.com/guibold/shared-dev-tools/commit/c000f5da31eb1a6a216aa3566cd07ea6e2543d22))
+
 ## [1.3.0](https://github.com/guibold/shared-dev-tools/compare/v1.2.0...v1.3.0) (2026-11-30)
 
 
