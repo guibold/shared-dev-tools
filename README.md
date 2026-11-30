@@ -99,6 +99,14 @@ claude plugin install repo-hooks@shared-dev-tools --scope project
 
 Settings alone don't install it: a plugin enabled only in project settings stays inactive until then.
 
+## GitHub Actions
+
+Pinned by tag like the tasks; Renovate's `github-actions` manager bumps the tags.
+
+| Piece | Use it as | Notes |
+|---|---|---|
+| `setup-mise` action | `uses: guibold/shared-dev-tools/.github/actions/setup-mise@vX.Y.Z` | `version` input overrides the pinned mise |
+
 ## Working on this repo
 
 Needs `mise` ≥ 2026.11.9. `mise run lint` runs the git hooks (ruff check and
