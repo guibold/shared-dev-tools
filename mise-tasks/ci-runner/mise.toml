@@ -1,0 +1,57 @@
+# What each CI machine needs beyond OrbStack's minimal Ubuntu, applied by
+# `mise bootstrap` inside it (ci-runner.py copies this file in).
+
+[bootstrap.packages]
+# What the jobs need (GitHub's image has it): Docker for testcontainers and the
+# stack (Ubuntu's docker.io has neither Compose nor buildx), libatomic for
+# mise's Node, a compiler for native packages, rsync for scripts that copy
+# trees. Playwright installs its own libraries.
+"apt:docker.io" = "latest"
+"apt:docker-compose-v2" = "latest"
+"apt:docker-buildx" = "latest"
+"apt:git" = "latest"
+"apt:curl" = "latest"
+"apt:jq" = "latest"
+"apt:unzip" = "latest"
+"apt:rsync" = "latest"
+"apt:libatomic1" = "latest"
+"apt:build-essential" = "latest"
+"apt:iproute2" = "latest"
+
+# The default user's name is the Mac's, so it can't be a [bootstrap.users] key.
+[bootstrap.hooks.post-packages]
+description = "Add the default user to the docker group"
+run = 'id -nG "$USER" | grep -qw docker || sudo usermod -aG docker "$USER"'
+
+# Docker's default overlay storage can't unpack some images inside an OrbStack
+# machine; its disk is btrfs, which Docker uses natively.
+[bootstrap.directories."/etc/docker"]
+
+[bootstrap.files."/etc/docker/daemon.json"]
+content = '{"storage-driver": "btrfs", "features": {"containerd-snapshotter": false}}'
+notify = ["docker"]
+
+[bootstrap.services.docker]
+state = "running"
+# A reload doesn't change the storage driver.
+on_change = "restart"
+
+# Last step of `mise bootstrap`. TOKEN (short-lived), VERSION, REPO and LABEL
+# come from install-mise.sh's environment.
+[tasks.bootstrap]
+description = "Register the Actions runner and run it as a service"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+dir="$HOME/actions-runner"
+# The runner keeps its registration in .runner (.runner_migrated in newer versions).
+if [ ! -e "$dir/.runner" ] && [ ! -e "$dir/.runner_migrated" ]; then
+  mkdir -p "$dir" && cd "$dir"
+  curl -fsSL "https://github.com/actions/runner/releases/download/v$VERSION/actions-runner-linux-arm64-$VERSION.tar.gz" | tar xz
+  sudo ./bin/installdependencies.sh >/dev/null
+  ./config.sh --unattended --replace --url "https://github.com/$REPO" --token "$TOKEN" \
+    --name "$(hostname)" --labels "$LABEL" --work _work
+  sudo ./svc.sh install "$USER" >/dev/null
+fi
+cd "$dir" && sudo ./svc.sh start >/dev/null
+'''

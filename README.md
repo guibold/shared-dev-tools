@@ -12,6 +12,9 @@ pinned git URL, and enables the hooks as a plugin, instead of keeping its own co
 
 `shell_utils.py` is the helpers module the tasks import; it is not executable,
 so mise lists no task for it.
+`ci-runner/` is what `ci-runner` runs inside each machine: a `mise bootstrap`
+config (packages, Docker on btrfs, the runner's registration) and the script that
+installs a pinned mise to apply it. Neither is executable, so neither is a task.
 
 ## Using it in a repo
 
