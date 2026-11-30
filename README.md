@@ -72,7 +72,8 @@ This repo is also a Claude Code marketplace (`.claude-plugin/marketplace.json`),
 
 Both read the session's checkout from the hook input's `cwd` (Desktop worktree sessions run hooks from the main
 checkout), and run through `mise x --` (their shebang is `uv run --script`), so they find uv without `mise activate`. Each does nothing in
-a checkout that lacks what it acts on: `mise tasks ls` lists no `format-staged` task for the first, `mise daemons ls`
+a checkout that lacks what it acts on: `mise tasks ls` lists no `format-staged` task (`//:format-staged` in a
+`monorepo_root` config) for the first, `mise daemons ls`
 lists no daemon for the second. That makes it safe to enable at user level.
 
 ### Enabling it in a repo

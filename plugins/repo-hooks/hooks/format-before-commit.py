@@ -30,6 +30,9 @@ GIT_COMMIT = re.compile(
     re.VERBOSE,
 )
 
+# With `monorepo_root = true`, mise names the root's task `//:format-staged`.
+FORMAT_STAGED = re.compile(r"(?:^|:)format-staged$")
+
 
 def has_format_staged(directory: Path) -> bool:
     """Ask mise, which sees included and local tasks alike. No task is run."""
@@ -42,7 +45,9 @@ def has_format_staged(directory: Path) -> bool:
     )
     if listing.returncode != 0:
         return False
-    return any(task["name"] == "format-staged" for task in json.loads(listing.stdout))
+    return any(
+        FORMAT_STAGED.search(task["name"]) for task in json.loads(listing.stdout)
+    )
 
 
 def main() -> None:
