@@ -1,29 +1,27 @@
-# Reusable: release-please keeps a release PR open on the pushed branch; merging
-# it tags vX.Y.Z. Callers keep the triggers and the concurrency group (README).
+# release-please keeps a release PR open on main; merging it tags vX.Y.Z.
+# Consumers pin that tag, and a tag never moves (README).
 
 name: Release please
 
 on:
-  workflow_call:
-    secrets:
-      # A fine-grained token (Contents, Pull requests and Issues: read and
-      # write, the calling repository only). A PR opened with the default
-      # GITHUB_TOKEN would not start the caller's CI.
-      RELEASE_PLEASE_TOKEN:
-        required: true
+  push:
+    branches: [main]
 
-# The workflow's own token does nothing: release-please uses RELEASE_PLEASE_TOKEN.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# RELEASE_PLEASE_TOKEN: a fine-grained token (Contents, Pull requests and
+# Issues: read and write, this repository only). A PR opened with the default
+# GITHUB_TOKEN would not start the Lint check.
 permissions: {}
 
 jobs:
   release-please:
     name: Release PR and tag
-    # Always GitHub's runners, even where CI runs self-hosted: it holds a secret.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: googleapis/release-please-action@v5
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          # The caller's branch: main, or a hotfix branch with its own release PR.
-          target-branch: ${{ github.ref_name }}
