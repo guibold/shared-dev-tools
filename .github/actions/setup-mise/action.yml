@@ -1,0 +1,21 @@
+name: Setup mise
+description: Install a pinned mise and every config root's tools, from the committed mise.lock.
+
+inputs:
+  version:
+    description: mise release to install. Keep it at the repo's `min_version`.
+    # Pinned: an unpinned mise is the newest, or whatever an old self-hosted runner kept.
+    default: "2026.11.9"
+    required: false
+
+runs:
+  using: composite
+  steps:
+    # Every config root's tools, so all jobs share one cache entry.
+    - name: Install toolchain (mise)
+      uses: jdx/mise-action@v5
+      with:
+        version: ${{ inputs.version }}
+        # On a self-hosted runner the tools stay on the machine; GitHub's
+        # cache would only download them again.
+        cache: ${{ runner.environment == 'github-hosted' }}

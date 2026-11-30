@@ -14,10 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: jdx/mise-action@v5
-        with:
-          # Same release as `min_version` in mise.toml.
-          version: 2026.11.9
+      # Its default mise release is the same as `min_version` in mise.toml.
+      - uses: ./.github/actions/setup-mise
       - name: Run all hooks
         env:
           PREK_COLOR: always
