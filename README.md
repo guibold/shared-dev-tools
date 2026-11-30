@@ -40,18 +40,6 @@ FORMAT_STAGED_HOOKS = "backend-lint backend-format frontend-format"
 - **`FORMAT_STAGED_HOOKS`** is the space-separated ids of the git hooks that
   rewrite files. Missing, `format-staged` fails with a message.
 
-### Credentials
-
-The repo is private and mise clones it on every `mise run` (it loads all tasks
-to resolve any one), so every job and every dev needs a credential.
-
-- **CI:** set `MISE_GITHUB_TOKEN` (a token that can read this repo) in the
-  workflow's `env`. `GH_TOKEN` is ignored by mise; `GITHUB_TOKEN` also works
-  but is the workflow's own token, which can't read other private repos.
-- **Locally:** `gh auth login && gh auth setup-git`. Without a credential
-  mise fails with `Could not obtain identity for context: protocol=https` and
-  does not name the include.
-
 ### Versions
 
 Tags never move: mise caches an include by URL and ref and never fetches a tag
@@ -87,8 +75,7 @@ In the repo's `.claude/settings.json`, pin the marketplace's version with `ref`:
 }
 ```
 
-Each developer then installs it once per machine, which needs the same GitHub credential as the tasks
-(`gh auth setup-git`):
+Each developer then installs it once per machine:
 
 ```bash
 claude plugin install repo-hooks@shared-dev-tools --scope project
