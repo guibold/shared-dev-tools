@@ -1,6 +1,6 @@
 # shared-dev-tools
 
-Common mise file tasks and Claude Code hooks shared across repos. A repo includes the tasks through a
+Common mise tasks, checks and Claude Code hooks shared across repos. A repo includes the tasks through a
 pinned git URL, and enables the hooks as a plugin, instead of keeping its own copy.
 
 | Task | What it does | Needs in `[env]` |
@@ -54,6 +54,50 @@ FORMAT_STAGED_HOOKS = "backend-lint backend-format frontend-format"
   value fails with a message naming the key.
 - **`FORMAT_STAGED_HOOKS`** is the space-separated ids of the git hooks that
   rewrite files. Missing, `format-staged` fails with a message.
+
+## Shared checks
+
+`checks/` holds two TOML task files, loaded through the same pinned include as the file tasks:
+
+| File | Loaded by | Tasks |
+|---|---|---|
+| `checks/root.toml` | the repo's root | `check`, `python-lint`, `python-format`, `python-typecheck`, `toml-format`, `python-test-unit`, `python-deptry`, `regen-api-contract` |
+| `checks/python-member.toml` | each Python workspace member | `test-unit`, `deptry` (tagged `python`) |
+
+In the root's `mise.toml`:
+
+```toml
+[task_config]
+includes = [
+  "git::https://github.com/guibold/shared-dev-tools.git//mise-tasks?ref=vX.Y.Z",
+  "git::https://github.com/guibold/shared-dev-tools.git//checks/root.toml?ref=vX.Y.Z",
+  "mise-tasks",
+]
+
+[deps.prek]
+auto = true
+sources = [".pre-commit-config.yaml"]
+run = "prek install --quiet"
+```
+
+In each Python member's `mise.toml`:
+
+```toml
+[task_config]
+includes = ["git::https://github.com/guibold/shared-dev-tools.git//checks/python-member.toml?ref=vX.Y.Z"]
+```
+
+- **Why two files, and `[deps.prek]` copied.** mise's config `include` rejects `[deps]`, `[tasks]` and
+  `[task_templates]`, and a task file holds only tasks. So the members' tasks can't be templates
+  the root shares: each member loads them itself, and `python-test-unit` / `python-deptry` run
+  every member's by tag. No `outputs` on `[deps.prek]`: a worktree's `.git` is a file.
+- **The repo keeps** its `.pre-commit-config.yaml` (which hooks run) and its tools (`prek`, `ruff`,
+  `ty`, `tombi`, `uv`).
+- **A member's `includes` replaces its default task folder**: list it again if the member has one.
+- **Knobs** are environment variables, not `vars`: `DEPTRY_VERSION` (default 0.25.1) and pytest's
+  `PYTEST_ADDOPTS`, in `[env]` or a member's own `[env]`.
+- **`regen-api-contract`** runs every `openapi` task, then every `gen-api` task. A repo names its
+  tasks that way; without them it fails with "no task found".
 
 ### Versions
 
