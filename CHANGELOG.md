@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/guibold/shared-dev-tools/compare/v2.0.0...v2.0.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci-runner:** register again a runner whose registration GitHub deleted ([0ab372d](https://github.com/guibold/shared-dev-tools/commit/0ab372df6398f30ae5b88a6b6faaca99bc7f7c20))
+
 ## [2.0.0](https://github.com/guibold/shared-dev-tools/compare/v1.3.0...v2.0.0) (2026-11-30)
 
 
