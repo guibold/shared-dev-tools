@@ -1,0 +1,38 @@
+# The root's checks. Each repo keeps its own .pre-commit-config.yaml (which hooks run) and its own
+# [deps.prek]: a config include can't carry [deps].
+
+[check]
+description = "Run every git hook on all files, exactly what a commit checks"
+# no-commit-to-branch checks the branch, not a commit: on main it would fail with nothing to commit.
+run = "prek run --all-files --show-diff-on-failure --skip no-commit-to-branch"
+
+[python-lint]
+description = "ruff check --fix on all of the repo's Python"
+run = "ruff check --fix"
+
+[python-format]
+description = "ruff format on all of the repo's Python"
+run = "ruff format"
+
+[python-typecheck]
+description = "ty on the workspace's members, against the root .venv"
+# `--python` because ty prefers an inherited VIRTUAL_ENV (`uv run`, an activated venv) to the project's .venv.
+run = "ty check --python .venv"
+
+[toml-format]
+description = "tombi format on the repo's TOML files (mise.lock and uv.lock are not *.toml)"
+run = "tombi format $(git ls-files '*.toml')"
+
+# A TypeScript unit may have a `test-unit` task too: the tag keeps it out.
+[python-test-unit]
+description = "Every workspace member's unit tests, each with only its own dependencies"
+depends = [{ task = "//...:test-unit", tag = "python" }]
+
+[python-deptry]
+description = "deptry on each workspace member: every import declared, nothing declared unused"
+depends = [{ task = "//...:deptry", tag = "python" }]
+
+# Fails with "no task found" in a repo with no `openapi` or no `gen-api` task.
+[regen-api-contract]
+description = "Regenerate the API contract: every member's OpenAPI document, then every SDK from it"
+run = ["mise run '//...:openapi'", "mise run '//...:gen-api'"]

@@ -1,0 +1,19 @@
+# A Python workspace member's tasks, included by the member itself: `//...:test-unit` matches only
+# tasks defined in a member. `uv run --isolated` gives each only the member's own dependencies, so an
+# import it doesn't declare fails even though the workspace's .venv holds every member's.
+# No {{ }} in `run`: in mise 2026.12.2 it re-renders the member's [env] without the daemons' ports,
+# so `//<member>:…` run from elsewhere fails (close to jdx/mise discussion 10126). Hence env vars
+# (PYTEST_ADDOPTS, DEPTRY_VERSION) as knobs.
+
+[test-unit]
+description = "Unit tests, with only this member's own dependencies installed"
+tags = ["python"]
+run = "uv run --isolated --frozen pytest"
+
+# deptry runs in the member's environment: it maps each installed package to its import names
+# (pyyaml → yaml) from the package's metadata.
+# The version's default is in `run`: a task `env` would beat the repo's own DEPTRY_VERSION.
+[deptry]
+description = "deptry: every import declared in pyproject.toml, nothing declared unused"
+tags = ["python"]
+run = 'uv run --isolated --frozen --with "deptry==${DEPTRY_VERSION:-0.25.1}" deptry src'
