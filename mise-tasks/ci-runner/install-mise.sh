@@ -1,6 +1,6 @@
 # Runs in the machine, as its default user (passwordless sudo), from the lines
-# ci-runner.py prepends to it: TOKEN, VERSION, REPO, LABEL, MISE_VERSION and
-# MISE_CONFIG. Installs mise, then applies MISE_CONFIG with `mise bootstrap`.
+# ci-runner.py prepends to it: TOKEN, VERSION, REPO, LABEL, REGISTERED,
+# MISE_VERSION and MISE_CONFIG. Installs mise, then applies MISE_CONFIG with `mise bootstrap`.
 set -euo pipefail
 # Out of the jobs' PATH: they bring their own mise.
 mise="$HOME/.ci-runner/mise"
@@ -10,5 +10,5 @@ fi
 printf '%s\n' "$MISE_CONFIG" >"$HOME/.ci-runner/mise.toml"
 "$mise" trust --quiet "$HOME/.ci-runner/mise.toml"
 # For the bootstrap task.
-export TOKEN VERSION REPO LABEL
+export TOKEN VERSION REPO LABEL REGISTERED
 "$mise" bootstrap --yes --cd "$HOME/.ci-runner"

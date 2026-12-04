@@ -28,6 +28,7 @@ import os
 import re
 import shlex
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -210,7 +211,24 @@ def setup(repo: str) -> None:
             "\ndev servers can stop):"
             "\n  orb config set machines.forward_ports false && orb stop && open -a OrbStack"
         )
+    offline = wait_online(repo)
     status(repo)
+    if offline:
+        fail(
+            f"Still offline: {', '.join(offline)}. Its log, in the machine:"
+            " journalctl -u 'actions.runner.*'"
+        )
+
+
+# A started service takes a few seconds to show online on GitHub.
+def wait_online(repo: str, timeout: float = 120) -> list[str]:
+    deadline = time.monotonic() + timeout
+    while True:
+        online = {r["name"] for r in runners(repo) if r["status"] == "online"}
+        offline = [name for name in machine_names() if name not in online]
+        if not offline or time.monotonic() > deadline:
+            return offline
+        time.sleep(5)
 
 
 def provision(repo: str, machine: Machine, version: str) -> None:
@@ -228,6 +246,9 @@ def provision(repo: str, machine: Machine, version: str) -> None:
         "VERSION": version,
         "REPO": repo,
         "LABEL": machine.label,
+        # The provisioning script registers again when GitHub has no
+        # registration for the machine, even if the machine still has its files.
+        "REGISTERED": "1" if runner_ids(repo, machine.name) else "0",
         "MISE_VERSION": MISE_VERSION,
         "MISE_CONFIG": (PROVISION / "mise.toml").read_text(),
     }

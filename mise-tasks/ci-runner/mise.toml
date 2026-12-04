@@ -36,14 +36,31 @@ state = "running"
 # A reload doesn't change the storage driver.
 on_change = "restart"
 
-# Last step of `mise bootstrap`. TOKEN (short-lived), VERSION, REPO and LABEL
-# come from install-mise.sh's environment.
+# Last step of `mise bootstrap`. TOKEN (short-lived), VERSION, REPO, LABEL and
+# REGISTERED (1 if GitHub lists a runner by this machine's name) come from
+# install-mise.sh's environment.
 [tasks.bootstrap]
 description = "Register the Actions runner and run it as a service"
 shell = "bash -c"
 run = '''
 set -euo pipefail
 dir="$HOME/actions-runner"
+# GitHub deletes the registration of a runner it can't reach for a while (the
+# Mac asleep), but the local files stay, and with them config.sh refuses to
+# run: set them aside, so the runner registers again.
+if [ "$REGISTERED" = 0 ] && { [ -e "$dir/.runner" ] || [ -e "$dir/.runner_migrated" ]; }; then
+  cd "$dir"
+  if [ -e .service ]; then
+    sudo ./svc.sh stop >/dev/null || true
+    sudo ./svc.sh uninstall >/dev/null
+  fi
+  stale="$HOME/stale-registration/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$stale"
+  for file in .runner .runner_migrated .credentials .credentials_migrated .credentials_rsaparams .service; do
+    if [ -e "$file" ]; then mv "$file" "$stale/"; fi
+  done
+  echo "No registration on GitHub: registering again (the old one is in $stale)."
+fi
 # The runner keeps its registration in .runner (.runner_migrated in newer versions).
 if [ ! -e "$dir/.runner" ] && [ ! -e "$dir/.runner_migrated" ]; then
   mkdir -p "$dir" && cd "$dir"
