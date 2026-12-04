@@ -1,0 +1,7 @@
+# Each repo keeps its own .pre-commit-config.yaml (which hooks run) and its own [deps.prek]: a config
+# include can't carry [deps].
+
+[check]
+description = "Run every git hook on all files, exactly what a commit checks"
+# no-commit-to-branch checks the branch, not a commit: on main it would fail with nothing to commit.
+run = "prek run --all-files --show-diff-on-failure --skip no-commit-to-branch"

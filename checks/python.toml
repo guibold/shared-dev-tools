@@ -1,0 +1,23 @@
+# The root's Python checks. Each member's own tasks come from python-member.toml.
+
+[python-lint]
+description = "ruff check --fix on all of the repo's Python"
+run = "ruff check --fix"
+
+[python-format]
+description = "ruff format on all of the repo's Python"
+run = "ruff format"
+
+[python-typecheck]
+description = "ty on the workspace's members, against the root .venv"
+# `--python` because ty prefers an inherited VIRTUAL_ENV (`uv run`, an activated venv) to the project's .venv.
+run = "ty check --python .venv"
+
+# A TypeScript unit may have a `test-unit` task too: the tag keeps it out.
+[python-test-unit]
+description = "Every workspace member's unit tests, each with only its own dependencies"
+depends = [{ task = "//...:test-unit", tag = "python" }]
+
+[python-deptry]
+description = "deptry on each workspace member: every import declared, nothing declared unused"
+depends = [{ task = "//...:deptry", tag = "python" }]

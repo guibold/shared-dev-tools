@@ -57,12 +57,19 @@ FORMAT_STAGED_HOOKS = "backend-lint backend-format frontend-format"
 
 ## Shared checks
 
-`checks/` holds two TOML task files, loaded through the same pinned include as the file tasks:
+`checks/` holds TOML task files, one per topic, loaded through the same pinned include as the file
+tasks. A repo includes only the topics it has:
 
 | File | Loaded by | Tasks |
 |---|---|---|
-| `checks/root.toml` | the repo's root | `check`, `python-lint`, `python-format`, `python-typecheck`, `toml-format`, `python-test-unit`, `python-deptry`, `regen-api-contract` |
+| `checks/git.toml` | the repo's root | `check` |
+| `checks/python.toml` | the repo's root | `python-lint`, `python-format`, `python-typecheck`, `python-test-unit`, `python-deptry` |
+| `checks/toml.toml` | the repo's root | `toml-format` |
+| `checks/api.toml` | the repo's root | `regen-api-contract` |
 | `checks/python-member.toml` | each Python workspace member | `test-unit`, `deptry` (tagged `python`) |
+
+They live outside `mise-tasks/`: mise loads every `.toml` file in an included folder, so each repo
+would get them all.
 
 In the root's `mise.toml`:
 
@@ -70,7 +77,10 @@ In the root's `mise.toml`:
 [task_config]
 includes = [
   "git::https://github.com/guibold/shared-dev-tools.git//mise-tasks?ref=vX.Y.Z",
-  "git::https://github.com/guibold/shared-dev-tools.git//checks/root.toml?ref=vX.Y.Z",
+  "git::https://github.com/guibold/shared-dev-tools.git//checks/git.toml?ref=vX.Y.Z",
+  "git::https://github.com/guibold/shared-dev-tools.git//checks/python.toml?ref=vX.Y.Z",
+  "git::https://github.com/guibold/shared-dev-tools.git//checks/toml.toml?ref=vX.Y.Z",
+  "git::https://github.com/guibold/shared-dev-tools.git//checks/api.toml?ref=vX.Y.Z",
   "mise-tasks",
 ]
 
@@ -87,8 +97,8 @@ In each Python member's `mise.toml`:
 includes = ["git::https://github.com/guibold/shared-dev-tools.git//checks/python-member.toml?ref=vX.Y.Z"]
 ```
 
-- **Why two files, and `[deps.prek]` copied.** mise's config `include` rejects `[deps]`, `[tasks]` and
-  `[task_templates]`, and a task file holds only tasks. So the members' tasks can't be templates
+- **Why a member file, and `[deps.prek]` copied.** mise's config `include` rejects `[deps]`, `[tasks]`
+  and `[task_templates]`, and a task file holds only tasks. So the members' tasks can't be templates
   the root shares: each member loads them itself, and `python-test-unit` / `python-deptry` run
   every member's by tag. No `outputs` on `[deps.prek]`: a worktree's `.git` is a file.
 - **The repo keeps** its `.pre-commit-config.yaml` (which hooks run) and its tools (`prek`, `ruff`,

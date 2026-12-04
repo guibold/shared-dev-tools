@@ -1,0 +1,3 @@
+[toml-format]
+description = "tombi format on the repo's TOML files (mise.lock and uv.lock are not *.toml)"
+run = "tombi format $(git ls-files '*.toml')"

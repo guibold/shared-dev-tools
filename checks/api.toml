@@ -1,0 +1,6 @@
+# Each repo names its tasks `openapi` (where the API is) and `gen-api` (where the client is).
+# Without them, it fails with "no task found".
+
+[regen-api-contract]
+description = "Regenerate the API contract: every member's OpenAPI document, then every SDK from it"
+run = ["mise run '//...:openapi'", "mise run '//...:gen-api'"]
