@@ -59,7 +59,7 @@ if [ "$REGISTERED" = 0 ] && { [ -e "$dir/.runner" ] || [ -e "$dir/.runner_migrat
   for file in .runner .runner_migrated .credentials .credentials_migrated .credentials_rsaparams .service; do
     if [ -e "$file" ]; then mv "$file" "$stale/"; fi
   done
-  echo "No registration on GitHub: registering again (the old one is in $stale)."
+  echo "No usable registration on GitHub: registering again (the old one is in $stale)."
 fi
 # The runner keeps its registration in .runner (.runner_migrated in newer versions).
 if [ ! -e "$dir/.runner" ] && [ ! -e "$dir/.runner_migrated" ]; then

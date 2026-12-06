@@ -185,6 +185,7 @@ def setup(repo: str) -> None:
                 stdout=subprocess.DEVNULL,
             )
         run("orb", "start", machine.name, stdout=subprocess.DEVNULL)
+        drop_offline_registration(repo, machine.name)
         print(f"Setting up the runner in {machine.name}…")
         provision(repo, machine, version)
         # A runner registered earlier keeps the labels it registered with:
@@ -218,6 +219,22 @@ def setup(repo: str) -> None:
             f"Still offline: {', '.join(offline)}. Its log, in the machine:"
             " journalctl -u 'actions.runner.*'"
         )
+
+
+# GitHub can keep listing a runner as offline after deleting its registration,
+# which the runner then can't use. setup is run by hand, so dropping an offline
+# entry is safe: provisioning then registers again. An online runner keeps its own.
+def drop_offline_registration(repo: str, name: str) -> None:
+    for runner in runners(repo):
+        if runner["name"] == name and runner["status"] == "offline":
+            print(f"{name} is offline on GitHub: registering it again.")
+            run(
+                "gh",
+                "api",
+                "-X",
+                "DELETE",
+                f"repos/{repo}/actions/runners/{runner['id']}",
+            )
 
 
 # A started service takes a few seconds to show online on GitHub.
