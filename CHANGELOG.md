@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/guibold/shared-dev-tools/compare/v2.0.1...v2.0.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **ci-runner:** register again a runner GitHub still lists as offline ([0c6656d](https://github.com/guibold/shared-dev-tools/commit/0c6656dd3de880d7fec0e70635cee559732983d8)), closes [#16](https://github.com/guibold/shared-dev-tools/issues/16)
+
 ## [2.0.1](https://github.com/guibold/shared-dev-tools/compare/v2.0.0...v2.0.1) (2026-12-04)
 
 
